@@ -70,8 +70,8 @@ case class Serialized[C <: AnyRef](bytes: Array[Byte],
         ser.deserialize(bytes, clazzSer.identifier, manifest)
 
       // No manifest id serialized, prefer read-time configuration
-      case (None, _, Success(clazzSer)) =>
-        ser.deserialize[AnyRef](bytes, clazzSer.identifier, clazz.toOption)
+      case (None, _, Success(_)) =>
+        clazz.flatMap(c => ser.deserialize(bytes, c))
 
       // Manifest, id were serialized, class doesn't exist - use write-time configuration
       case (Some(manifest), Some(id), Failure(_)) =>
@@ -81,7 +81,7 @@ case class Serialized[C <: AnyRef](bytes: Array[Byte],
 
       // No manifest id serialized, class doesn't exist - use write-time configuration
       case (None, Some(id), Failure(_)) =>
-        ser.deserialize[AnyRef](bytes, id, clazz.toOption)
+        ser.deserialize(bytes, id, clazz.map(_.getName).getOrElse(""))
 
       // fall back
       case (_, None, Failure(_)) =>
@@ -230,14 +230,16 @@ case class Event(pid: String, sn: Long, payload: Payload, sender: Option[ActorRe
         offset = offset,
         persistenceId = pid,
         sequenceNr = sn,
-        event = l.content.payload
+        event = l.content.payload,
+        timestamp = 0L // not stored by this plugin
       )
     case x =>
       EventEnvelope(
         offset = offset,
         persistenceId = pid,
         sequenceNr = sn,
-        event = x.content
+        event = x.content,
+        timestamp = 0L // not stored by this plugin
       )
   }
 }

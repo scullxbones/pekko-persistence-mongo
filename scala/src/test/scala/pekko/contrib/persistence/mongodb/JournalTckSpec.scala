@@ -9,7 +9,11 @@ package pekko.contrib.persistence.mongodb
 import com.typesafe.config.ConfigFactory
 import org.apache.pekko.persistence.CapabilityFlag
 import org.apache.pekko.persistence.journal.JournalSpec
+import org.apache.pekko.testkit._
 import org.scalatest.BeforeAndAfterAll
+
+import scala.concurrent.Await
+import scala.concurrent.duration._
 
 object JournalTckSpec extends ContainerMongo {
 
@@ -33,6 +37,19 @@ abstract class JournalTckSpec(extensionClass: Class[_], dbName: String, extended
   extends JournalSpec(JournalTckSpec.config(extensionClass, dbName, extendedConfig)) with BeforeAndAfterAll {
 
   override def supportsRejectingNonSerializableObjects = CapabilityFlag.on()
+
+  override def supportsReplayWindowSpanningDeletedPrefix = CapabilityFlag.on()
+
+  "A mongo journal" must {
+    // the TCK writes events 4 and 5 as one AtomicWrite, which is stored as one document
+    "replay the remaining events when the lower bound is inside an atomic write" in {
+      val probe = TestProbe()
+      val journaler = MongoPersistenceExtension(system)(system.settings.config.getConfig("pekko-contrib-mongodb-persistence-journal")).journaler
+      Await.result(journaler.replayJournal(pid, 5L, Long.MaxValue, Long.MaxValue)(probe.ref ! _.sequenceNr), 3.seconds.dilated)
+      probe.expectMsg(5L)
+      probe.expectNoMessage(100.millis)
+    }
+  }
 
   override def afterAll() = {
     super.afterAll()

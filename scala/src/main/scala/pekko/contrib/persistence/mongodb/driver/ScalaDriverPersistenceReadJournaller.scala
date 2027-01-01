@@ -199,7 +199,7 @@ class ScalaDriverRealtimeGraphStage(driver: ScalaMongoDriver, bufsz: Int = 16)(f
           }
         }
 
-        override def onDownstreamFinish(): Unit = {
+        override def onDownstreamFinish(cause: Throwable): Unit = {
           subscription.foreach(s => if (!s.isUnsubscribed) s.unsubscribe())
           completeStage()
         }
