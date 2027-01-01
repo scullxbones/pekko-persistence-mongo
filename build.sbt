@@ -24,7 +24,7 @@ val commonDeps = Seq(
   "org.slf4j"                 % "slf4j-api"                 % "2.0.17"  % "test",
   "org.apache.logging.log4j"  % "log4j-api"                 % Log4jVersion  % "test",
   "org.apache.logging.log4j"  % "log4j-core"                % Log4jVersion  % "test",
-  "org.apache.logging.log4j"  % "log4j-slf4j-impl"          % Log4jVersion  % "test",
+  "org.apache.logging.log4j"  % "log4j-slf4j2-impl"         % Log4jVersion  % "test",
   "org.scalatest"             %% "scalatest"                % "3.2.20"   % "test",
   "org.scalatestplus"         %% "mockito-5-10"             % "3.2.18.0" % "test",
   "org.scalatestplus"         %% "junit-4-13"               % "3.2.20.0" % "test",

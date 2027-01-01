@@ -9,7 +9,7 @@
         <Root level="WARN">
             <AppenderRef ref="Console"/>
         </Root>
-        <Logger name="pekko.contrib.persistence.mongodb" level="INFO">
+        <Logger name="pekko.contrib.persistence.mongodb" level="INFO" additivity="false">
             <AppenderRef ref="Console"/>
         </Logger>
     </Loggers>
