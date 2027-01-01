@@ -338,7 +338,7 @@ trait SyncActorPublisher[A, Cursor] extends GraphStage[SourceShape[A]] {
           else buffered
       }
 
-      override def onDownstreamFinish(): Unit = {
+      override def onDownstreamFinish(cause: Throwable): Unit = {
         discard(cursor)
       }
 

@@ -1,11 +1,10 @@
 publish / skip := true
 
-val scala212V = "2.12.21"
 val scala213V = "2.13.18"
 val scala3V = "3.8.3"
 
 val scalaV = scala213V
-val pekkoV = "1.6.0"
+val pekkoV = "2.1.0"
 
 val MongoJavaDriverVersion = "5.7.0"
 val NettyVersion = "4.2.13.Final"
@@ -65,10 +64,10 @@ ThisBuild / homepage := Some(url("https://github.com/scullxbones/pekko-persisten
 
 val commonSettings = Seq(
   scalaVersion := scalaV,
-  crossScalaVersions := Seq(scala212V, scala213V, scala3V),
+  crossScalaVersions := Seq(scala213V, scala3V),
   libraryDependencies ++= commonDeps,
   dependencyOverrides ++= Seq(
-    "com.typesafe" % "config" % "1.4.8",
+    "com.typesafe" % "config" % "1.4.10",
     "org.slf4j" % "slf4j-api" % "2.0.17",
     "org.apache.pekko" %% "pekko-stream" % pekkoV,
     "org.mongodb" % "mongodb-driver-legacy" % MongoJavaDriverVersion
@@ -89,11 +88,10 @@ val commonSettings = Seq(
     "-Ywarn-numeric-widen",
     "-Ywarn-value-discard",
     "-Xfuture",
-    "-target:jvm-1.8"
+    "-release", "17"
   ),
   javacOptions ++= Seq(
-    "-source", "1.8",
-    "-target", "1.8",
+    "--release", "17",
     "-Xlint"
   ),
   resolvers ++= Seq(
