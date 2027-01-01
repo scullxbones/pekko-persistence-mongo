@@ -48,13 +48,22 @@ class ScalaDriverPersistenceJournaller(val driver: ScalaMongoDriver) extends Mon
       lte(TO, to)
     )
 
+  // Events of one AtomicWrite share a document, so match every document that overlaps the range.
+  // The events outside the range are filtered out after the documents are read.
+  private[this] def journalOverlapQuery(pid: String, from: Long, to: Long) =
+    and(
+      equal(PROCESSOR_ID, pid),
+      gte(TO, from),
+      lte(FROM, to)
+    )
+
   def journalRange(pid: String, from: Long, to: Long, max: Int): Source[Event, NotUsed] = {
     val journal = driver.getJournal(pid)
     val source =
       Source
         .future(journal)
         .flatMapConcat(
-          _.find(journalRangeQuery(pid, from, to))
+          _.find(journalOverlapQuery(pid, from, to))
             .sort(ascending(TO))
             .projection(include(EVENTS))
             .asPekko
